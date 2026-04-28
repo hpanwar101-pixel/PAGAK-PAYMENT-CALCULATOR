@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>PAGAK SCHEME - Payment Calculator</title>
+
+<style>
+body { font-family: Arial; padding: 20px; background:#f5f5f5; }
+table { width:100%; border-collapse: collapse; background:#fff; }
+th, td { border:1px solid #ccc; padding:8px; text-align:center; }
+th { background:#03a9f4; color:#fff; }
+.total { background:#e1bee7; font-weight:bold; }
+input { width:60px; }
+h2 { background:#0288d1; color:#fff; padding:10px; }
+</style>
+</head>
+
+<body>
+
+<h2>PAGAK SCHEME - Payment Calculator</h2>
+
+<table id="table">
+<thead>
+<tr>
+<th>Product</th>
+<th>Packing</th>
+<th>Qty</th>
+<th>BILL VALUE</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+
+<h3>PAYMENT OPTION 1: ₹ <span id="grand">0</span></h3>
+
+<h3>PAYMENT OPTION 2</h3>
+1st Month: ₹ <span id="m1">0</span> |
+2nd Month: ₹ <span id="m2">0</span> |
+3rd Month: ₹ <span id="m3">0</span>
+
+<script>
+
+const data = [
+["Algariya Liq",[["1 Ltr",781.2],["500 ML",802.2],["250 ML",844.2],["100 ML",913.5]]],
+["Attract Kanji",[["1 Ltr",612.15],["500 ML",659.4],["250 ML",751.8],["100 ML",945]]],
+["Gelina",[["1 KG",827.4],["500 GM",848.4],["250 GM",890.4],["100 ML",966]]],
+["Protonik",[["1 Ltr",885.15],["500 ML",907.2],["250 ML",949.2],["100 ML",1018.5]]]
+];
+
+const tbody = document.querySelector("tbody");
+
+data.forEach(product=>{
+
+product[1].forEach((p,i)=>{
+let row = document.createElement("tr");
+
+row.innerHTML = `
+<td>${i==0?product[0]:""}</td>
+<td>${p[0]}</td>
+<td><input type="number" value="0" oninput="calc()"></td>
+<td class="bill" data-price="${p[1]}">0</td>
+`;
+
+tbody.appendChild(row);
+});
+
+let trow = document.createElement("tr");
+trow.className="total";
+trow.innerHTML = `<td colspan="3">${product[0]} TOTAL</td>
+<td class="productTotal">0</td>`;
+tbody.appendChild(trow);
+
+});
+
+function calc(){
+let grand=0;
+let rows = document.querySelectorAll("tbody tr");
+let productSum = 0;
+
+rows.forEach(row=>{
+let qtyInput = row.querySelector("input");
+
+if(qtyInput){
+let qty = parseFloat(qtyInput.value)||0;
+let price = parseFloat(row.querySelector(".bill").dataset.price);
+let bill = qty*price;
+
+row.querySelector(".bill").innerText = bill.toFixed(2);
+productSum += bill;
+}else if(row.classList.contains("total")){
+row.querySelector(".productTotal").innerText = productSum.toFixed(2);
+grand += productSum;
+productSum=0;
+}
+});
+
+document.getElementById("grand").innerText = grand.toFixed(2);
+
+document.getElementById("m1").innerText = (grand/3).toFixed(2);
+document.getElementById("m2").innerText = (grand/3).toFixed(2);
+document.getElementById("m3").innerText = (grand/3).toFixed(2);
+}
+
+</script>
+
+</body>
+</html>
